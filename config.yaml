@@ -1,0 +1,73 @@
+# Certificate Generator Configuration
+# ===================================
+
+# Email Configuration
+email:
+  provider: gmail  # gmail, outlook, custom
+  smtp_server: smtp.gmail.com
+  smtp_port: 587
+  use_tls: true
+  # Credentials should be in .env file for security
+  
+# Email Template
+email_template:
+  subject: "🎓 Your Certificate of Completion - {course_name}"
+  body: |
+    Dear {name},
+    
+    Congratulations on successfully completing {course_name}!
+    
+    We are pleased to present you with this certificate of completion.
+    Please find your personalized certificate attached to this email.
+    
+    Certificate Details:
+    - Certificate ID: {cert_id}
+    - Issue Date: {date}
+    - Verification URL: {verify_url}
+    
+    Best regards,
+    {organization}
+    
+    ---
+    This is an automated message. Please do not reply directly.
+
+# Certificate Configuration  
+certificate:
+  template_path: "templates/certificate_template.png"
+  output_folder: "output/certificates"
+  
+  # Text positioning (x, y from top-left)
+  name_position: [960, 450]
+  date_position: [300, 925]
+  cert_id_position: [960, 925]
+  
+  # Font settings
+  name_font_size: 70
+  name_font_color: "#1a5276"
+  date_font_size: 24
+  date_font_color: "#333333"
+  
+  # Output format
+  output_format: pdf  # pdf, png, both
+  
+# Course/Event Details
+course:
+  name: "Python Programming Workshop 2025"
+  organization: "Tech Academy"
+  date: "January 2025"
+  verify_base_url: "https://example.com/verify"
+
+# Processing Options
+options:
+  generate_cert_id: true
+  cert_id_prefix: "CERT"
+  send_delay_seconds: 2  # Delay between emails
+  max_retries: 3
+  log_level: INFO
+  
+# CSV Configuration
+csv:
+  file_path: "participants.csv"
+  name_column: "name"
+  email_column: "email"
+  encoding: "utf-8"
