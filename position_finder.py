@@ -14,12 +14,12 @@ from email.mime.base import MIMEBase
 from email import encoders
 import time
 
-
-# 📧 EMAIL SETTINGS - EDIT THESE!
-
+# ============================================
+# EMAIL SETTINGS
+# ============================================
 
 SENDER_EMAIL = "olambeshreyash@gmail.com"
-SENDER_PASSWORD = "sqtq fcmt uppf gojs"  # Your App Password
+SENDER_PASSWORD = "sqtq fcmt uppf gojs"
 
 EMAIL_SUBJECT = "Your Certificate of Completion"
 EMAIL_BODY = """Dear {name},
@@ -32,17 +32,17 @@ Best regards,
 The Team
 """
 
-
-# 📁 FILE PATHS
-
+# ============================================
+# FILE PATHS
+# ============================================
 
 TEMPLATE = "templates/certificate_template.png"
 CSV_FILE = "participants.csv"
 OUTPUT_FOLDER = "output/certificates"
 
-
-# 🎯 POSITION SETTINGS (Will be set during test)
-
+# ============================================
+# POSITION SETTINGS
+# ============================================
 
 NAME_X = None
 NAME_Y = None
@@ -50,58 +50,48 @@ FONT_SIZE = None
 FONT_COLOR = "#1a5276"
 
 
-# FUNCTIONS
-
-
 def load_font(size):
     paths = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         "C:/Windows/Fonts/arial.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
     ]
     for p in paths:
         if os.path.exists(p):
             try:
                 return ImageFont.truetype(p, size)
-            except:
+            except Exception:
                 continue
     return ImageFont.load_default()
 
 
 def open_image(path):
-    """Open image with default viewer"""
     try:
         if os.name == 'nt':
             os.startfile(path)
         else:
-            os.system(f"xdg-open '{path}' 2>/dev/null || open '{path}' &")
-    except:
+            os.system("xdg-open '" + path + "' 2>/dev/null &")
+    except Exception:
         pass
 
 
 def generate_certificate(name, x, y, font_size):
-    """Generate certificate with name at specified position"""
     img = Image.open(TEMPLATE)
     draw = ImageDraw.Draw(img)
     font = load_font(font_size)
     
-    # Method 1: Try anchor="mm" (centered on point)
-    try:
-        draw.text((x, y), name, fill=FONT_COLOR, font=font, anchor="mm")
-    except:
-        # Method 2: Manual centering (for older Pillow)
-        bbox = draw.textbbox((0, 0), name, font=font)
-        text_width = bbox[2] - bbox[0]
-        text_height = bbox[3] - bbox[1]
-        text_x = x - (text_width // 2)
-        text_y = y - (text_height // 2)
-        draw.text((text_x, text_y), name, fill=FONT_COLOR, font=font)
+    # Center the text at (x, y)
+    bbox = draw.textbbox((0, 0), name, font=font)
+    text_width = bbox[2] - bbox[0]
+    text_height = bbox[3] - bbox[1]
+    text_x = x - (text_width // 2)
+    text_y = y - (text_height // 2)
+    draw.text((text_x, text_y), name, fill=FONT_COLOR, font=font)
     
-    # Save as PNG
+    # Save
     safe_name = name.replace(" ", "_").replace("/", "-")
-    png_path = os.path.join(OUTPUT_FOLDER, f"Certificate_{safe_name}.png")
-    pdf_path = os.path.join(OUTPUT_FOLDER, f"Certificate_{safe_name}.pdf")
+    png_path = os.path.join(OUTPUT_FOLDER, "Certificate_" + safe_name + ".png")
+    pdf_path = os.path.join(OUTPUT_FOLDER, "Certificate_" + safe_name + ".pdf")
     
     img.save(png_path, quality=95)
     
@@ -112,12 +102,10 @@ def generate_certificate(name, x, y, font_size):
     pdf.output(pdf_path)
     
     os.remove(png_path)
-    
     return pdf_path
 
 
 def send_email(to_email, name, attachment_path):
-    """Send email with certificate"""
     try:
         msg = MIMEMultipart()
         msg['From'] = SENDER_EMAIL
@@ -132,7 +120,7 @@ def send_email(to_email, name, attachment_path):
             part.set_payload(f.read())
             encoders.encode_base64(part)
             filename = os.path.basename(attachment_path)
-            part.add_header('Content-Disposition', f'attachment; filename="{filename}"')
+            part.add_header('Content-Disposition', 'attachment; filename="' + filename + '"')
             msg.attach(part)
         
         server = smtplib.SMTP('smtp.gmail.com', 587)
@@ -140,65 +128,59 @@ def send_email(to_email, name, attachment_path):
         server.login(SENDER_EMAIL, SENDER_PASSWORD)
         server.send_message(msg)
         server.quit()
-        
         return True, None
     except Exception as e:
         return False, str(e)
 
 
 def test_position():
-    """Interactive position testing"""
     global NAME_X, NAME_Y, FONT_SIZE
     
     img = Image.open(TEMPLATE)
     width, height = img.size
     
-    print()
+    print("")
     print("=" * 50)
-    print("🎯 STEP 1: TEST POSITION")
+    print("STEP 1: FIND NAME POSITION")
     print("=" * 50)
-    print()
-    print(f"📐 Image size: {width} x {height}")
-    print(f"📍 Center: ({width//2}, {height//2})")
-    print()
+    print("")
+    print("Image size: " + str(width) + " x " + str(height))
+    print("Center: (" + str(width//2) + ", " + str(height//2) + ")")
+    print("")
     
-    # Default values
     NAME_X = width // 2
     NAME_Y = int(height * 0.45)
     FONT_SIZE = 70
     
     while True:
         print("-" * 50)
-        print(f"Current settings:")
-        print(f"   X = {NAME_X}")
-        print(f"   Y = {NAME_Y}")
-        print(f"   Font Size = {FONT_SIZE}")
-        print()
-        print("Options:")
-        print("   Enter = Generate test image with current settings")
-        print("   x,y   = Change position (e.g., 960,400)")
-        print("   s NUM = Change font size (e.g., s 80)")
-        print("   ok    = Position is correct, continue")
-        print("   q     = Quit")
-        print()
+        print("Current: X=" + str(NAME_X) + ", Y=" + str(NAME_Y) + ", FontSize=" + str(FONT_SIZE))
+        print("")
+        print("Commands:")
+        print("  [Enter]  = Test current position")
+        print("  960,400  = Set new X,Y position")
+        print("  s 80     = Set font size to 80")
+        print("  ok       = Position is correct, continue")
+        print("  q        = Quit")
+        print("")
         
-        cmd = input(">>> ").strip().lower()
+        cmd = input(">>> ").strip()
         
-        if cmd == 'q':
+        if cmd == 'q' or cmd == 'Q':
             return False
         
-        if cmd == 'ok':
-            print()
-            print(f"✅ Position confirmed: ({NAME_X}, {NAME_Y})")
-            print(f"✅ Font size confirmed: {FONT_SIZE}")
+        if cmd == 'ok' or cmd == 'OK':
+            print("")
+            print("Position confirmed: (" + str(NAME_X) + ", " + str(NAME_Y) + ")")
+            print("Font size confirmed: " + str(FONT_SIZE))
             return True
         
-        if cmd.startswith('s '):
+        if cmd.startswith('s ') or cmd.startswith('S '):
             try:
                 FONT_SIZE = int(cmd[2:])
-                print(f"   Font size → {FONT_SIZE}")
-            except:
-                print("   ❌ Use: s 80")
+                print("Font size set to " + str(FONT_SIZE))
+            except Exception:
+                print("Invalid. Use: s 80")
             continue
         
         if ',' in cmd:
@@ -206,88 +188,78 @@ def test_position():
                 parts = cmd.replace(' ', '').split(',')
                 NAME_X = int(parts[0])
                 NAME_Y = int(parts[1])
-                print(f"   Position → ({NAME_X}, {NAME_Y})")
-            except:
-                print("   ❌ Use: 960,400")
+                print("Position set to (" + str(NAME_X) + ", " + str(NAME_Y) + ")")
+            except Exception:
+                print("Invalid. Use: 960,400")
             continue
         
         # Generate test image
-        print()
-        print("   Generating test...")
+        print("")
+        print("Generating test image...")
         
-        img = Image.open(TEMPLATE)
-        draw = ImageDraw.Draw(img)
+        test_img = Image.open(TEMPLATE)
+        draw = ImageDraw.Draw(test_img)
         font = load_font(FONT_SIZE)
         
         test_name = "John Smith"
         
-        # Draw name
-        try:
-            draw.text((NAME_X, NAME_Y), test_name, fill=FONT_COLOR, font=font, anchor="mm")
-        except:
-            bbox = draw.textbbox((0, 0), test_name, font=font)
-            tw = bbox[2] - bbox[0]
-            th = bbox[3] - bbox[1]
-            draw.text((NAME_X - tw//2, NAME_Y - th//2), test_name, fill=FONT_COLOR, font=font)
+        # Draw name centered
+        bbox = draw.textbbox((0, 0), test_name, font=font)
+        tw = bbox[2] - bbox[0]
+        th = bbox[3] - bbox[1]
+        draw.text((NAME_X - tw//2, NAME_Y - th//2), test_name, fill=FONT_COLOR, font=font)
         
-        # Draw crosshair
-        draw.line([(NAME_X - 50, NAME_Y), (NAME_X + 50, NAME_Y)], fill="red", width=2)
-        draw.line([(NAME_X, NAME_Y - 50), (NAME_X, NAME_Y + 50)], fill="red", width=2)
+        # Draw red crosshair
+        draw.line([(NAME_X - 60, NAME_Y), (NAME_X + 60, NAME_Y)], fill="red", width=2)
+        draw.line([(NAME_X, NAME_Y - 60), (NAME_X, NAME_Y + 60)], fill="red", width=2)
         
-        output = "templates/test_position.png"
-        img.save(output)
-        print(f"   ✅ Saved: {output}")
+        output = "test_position.png"
+        test_img.save(output)
+        print("Saved: " + output)
         
         open_image(output)
         
-        print()
-        print("   👆 Check the image!")
-        print("   - Name too HIGH? → Increase Y")
-        print("   - Name too LOW?  → Decrease Y")
-        print("   - Name too LEFT? → Increase X")
-        print("   - Name too RIGHT? → Decrease X")
-        print()
+        print("")
+        print("Check the image!")
+        print("  Too HIGH? -> Increase Y")
+        print("  Too LOW?  -> Decrease Y")
+        print("  Too LEFT? -> Increase X")
+        print("  Too RIGHT? -> Decrease X")
+        print("")
 
 
 def send_certificates():
-    """Generate and send certificates to all participants"""
     global NAME_X, NAME_Y, FONT_SIZE
     
-    print()
+    print("")
     print("=" * 50)
-    print("📧 STEP 2: SEND CERTIFICATES")
+    print("STEP 2: SEND CERTIFICATES")
     print("=" * 50)
-    print()
+    print("")
     
-    # Load CSV
     if not os.path.exists(CSV_FILE):
-        print(f"❌ CSV not found: {CSV_FILE}")
+        print("CSV not found: " + CSV_FILE)
         return
     
     df = pd.read_csv(CSV_FILE)
-    print(f"📋 Found {len(df)} participants")
-    print()
+    print("Found " + str(len(df)) + " participants")
+    print("")
+    print("Settings:")
+    print("  Position: (" + str(NAME_X) + ", " + str(NAME_Y) + ")")
+    print("  Font Size: " + str(FONT_SIZE))
+    print("  Sender: " + SENDER_EMAIL)
+    print("")
     
-    # Show settings
-    print(f"Settings that will be used:")
-    print(f"   Position: ({NAME_X}, {NAME_Y})")
-    print(f"   Font Size: {FONT_SIZE}")
-    print(f"   Sender: {SENDER_EMAIL}")
-    print()
-    
-    # Confirm
-    print("⚠️  This will send REAL emails!")
+    print("WARNING: This will send REAL emails!")
     confirm = input("Type YES to continue: ").strip()
     
     if confirm != "YES":
         print("Cancelled.")
         return
     
-    # Create output folder
     os.makedirs(OUTPUT_FOLDER, exist_ok=True)
     
-    # Process each participant
-    print()
+    print("")
     print("-" * 50)
     
     sent = 0
@@ -297,69 +269,70 @@ def send_certificates():
         name = str(row['name']).strip()
         email = str(row['email']).strip()
         
-        print(f"\n[{i+1}/{len(df)}] {name} ({email})")
+        print("")
+        print("[" + str(i+1) + "/" + str(len(df)) + "] " + name + " (" + email + ")")
         
-        # Generate certificate
-        print(f"   📄 Generating...", end=" ")
+        # Generate
+        print("  Generating...", end=" ")
         try:
             pdf_path = generate_certificate(name, NAME_X, NAME_Y, FONT_SIZE)
-            print("✅")
+            print("OK")
         except Exception as e:
-            print(f"❌ {e}")
-            failed += 1
+            print("FAILED: " + str(e))
+            failed = failed + 1
             continue
         
-        # Send email
-        print(f"   📧 Sending...", end=" ")
+        # Send
+        print("  Sending...", end=" ")
         success, error = send_email(email, name, pdf_path)
         
         if success:
-            print("✅")
-            sent += 1
+            print("SENT")
+            sent = sent + 1
         else:
-            print(f"❌ {error}")
-            failed += 1
+            print("FAILED: " + str(error))
+            failed = failed + 1
         
-        # Delay between emails
-        if i < len(df) - 1:
-            time.sleep(2)
+        time.sleep(2)
     
-    # Summary
-    print()
+    print("")
     print("=" * 50)
-    print("📊 DONE!")
+    print("DONE!")
+    print("  Sent: " + str(sent))
+    print("  Failed: " + str(failed))
+    print("  Output: " + os.path.abspath(OUTPUT_FOLDER))
     print("=" * 50)
-    print(f"   ✅ Sent: {sent}")
-    print(f"   ❌ Failed: {failed}")
-    print(f"   📁 Certificates: {os.path.abspath(OUTPUT_FOLDER)}")
-    print()
 
 
 def main():
-    print()
-    print("╔═══════════════════════════════════════════════════╗")
-    print("║   📜 CERTIFICATE GENERATOR + EMAIL SENDER         ║")
-    print("╚═══════════════════════════════════════════════════╝")
-    print()
+    print("")
+    print("=" * 50)
+    print("CERTIFICATE GENERATOR + EMAIL SENDER")
+    print("=" * 50)
+    print("")
     
     # Check template
     if not os.path.exists(TEMPLATE):
-        print(f"❌ Template not found: {TEMPLATE}")
+        print("ERROR: Template not found!")
+        print("Put your certificate image at: " + TEMPLATE)
         return
     
+    print("Your template: " + TEMPLATE)
+    print("")
     print("This script will:")
-    print("   1. Let you TEST the position first")
-    print("   2. Then use THAT SAME position to send emails")
-    print()
+    print("  1. Let you find the position for the name")
+    print("  2. Generate certificates with names")
+    print("  3. Send them via email")
+    print("")
     
     input("Press Enter to start...")
     
-    # Step 1: Test position
+    # Step 1
     if not test_position():
         print("Cancelled.")
         return
     
-    # Step 2: Send certificates
+    # Step 2
     send_certificates()
 
 
