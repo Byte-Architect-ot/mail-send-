@@ -14,9 +14,7 @@ from email.mime.base import MIMEBase
 from email import encoders
 import time
 
-# ============================================
 # EMAIL SETTINGS
-# ============================================
 
 SENDER_EMAIL = "olambeshreyash@gmail.com"
 SENDER_PASSWORD = "sqtq fcmt uppf gojs"
@@ -24,25 +22,26 @@ SENDER_PASSWORD = "sqtq fcmt uppf gojs"
 EMAIL_SUBJECT = "Your Certificate of Completion"
 EMAIL_BODY = """Dear {name},
 
-Congratulations on completing the course!
+Congratulations on successfully completing the OpenCV Workshop conducted by Google Developer Groups On Campus – WCE (GDG-WCE)! 👏
 
-Please find your certificate attached.
+Please find your certificate of completion attached to this email!
+
+We truly appreciate your active participation and enthusiasm throughout the workshop. 🚀 We look forward to seeing you at our future events and learning sessions.
+
+Don’t forget to share your experience and achievement on LinkedIn and tag GDG-WCE to inspire others in the community! 💼✨
 
 Best regards,
-The Team
+Team GDG-WCE
+Google Developer Groups On Campus – WCE 🌟
 """
 
-# ============================================
 # FILE PATHS
-# ============================================
 
 TEMPLATE = "templates/certificate_template.png"
 CSV_FILE = "participants.csv"
 OUTPUT_FOLDER = "output/certificates"
 
-# ============================================
 # POSITION SETTINGS
-# ============================================
 
 NAME_X = None
 NAME_Y = None

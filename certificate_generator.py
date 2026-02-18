@@ -38,15 +38,20 @@ SENDER_EMAIL = "olambeshreyash@gmail.com"          # ← Your Gmail address
 SENDER_PASSWORD = "sqtq fcmt uppf gojs"           # ← 16-char App Password (NO spaces)
 
 # Email content
-EMAIL_SUBJECT = "Your Certificate of Completion"
+EMAIL_SUBJECT = "Certificate of Completion – OpenCV Workshop"
 EMAIL_BODY = """Dear {name},
 
-Congratulations on completing the course!
+Congratulations on successfully completing the OpenCV Workshop conducted by Google Developer Groups On Campus – WCE (GDG-WCE)! 👏
 
-Please find your certificate attached to this email.
+Please find your certificate of completion attached to this email!
+
+We truly appreciate your active participation and enthusiasm throughout the workshop. 🚀 We look forward to seeing you at our future events and learning sessions.
+
+Don’t forget to share your experience and achievement on LinkedIn and tag GDG-WCE to inspire others in the community! 💼✨
 
 Best regards,
-The Team
+Team GDG-WCE
+Google Developer Groups On Campus – WCE 🌟
 """
 
 
